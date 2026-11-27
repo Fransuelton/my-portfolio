@@ -62,7 +62,12 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN as string | undefined;
     <script is:inline>
       (function () {
         try {
-          document.documentElement.classList.add("js-ready");
+          var root = document.documentElement;
+          root.classList.add("js-ready");
+          // Hide animated elements until GSAP sets their starting state
+          // (src/lib/motion.ts removes this). Safety net: never stay hidden.
+          root.classList.add("motion-pending");
+          setTimeout(function () { root.classList.remove("motion-pending"); }, 2500);
           var stored = localStorage.getItem("theme");
           var theme =
             stored === "dark" || stored === "light"
@@ -157,9 +162,6 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN as string | undefined;
     data-lang={lang}
     data-alternates={JSON.stringify(alternates)}
   >
-    <!-- Scroll progress indicator -->
-    <div id="scroll-progress" aria-hidden="true"></div>
-
     <!-- Skip navigation: first focusable element on every page -->
     <a href="#main-content" class="skip-link">
       {lang === "en" ? "Skip to main content" : lang === "es" ? "Ir al contenido principal" : "Ir ao conteúdo principal"}
@@ -177,18 +179,8 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN as string | undefined;
 
     <script>
       import { initToast } from "../lib/toast";
+      import { initMotion } from "../lib/motion";
       initToast();
-
-      // Scroll progress bar
-      const bar = document.getElementById("scroll-progress");
-      if (bar) {
-        const updateBar = () => {
-          const d = document.documentElement;
-          const pct = Math.max(0, Math.min(1, d.scrollTop / (d.scrollHeight - d.clientHeight) || 0));
-          bar.style.transform = `scaleX(${pct})`;
-        };
-        document.addEventListener("scroll", updateBar, { passive: true });
-      }
 
       // Spotlight cursor on cards
       document.addEventListener("mousemove", (e) => {
@@ -236,57 +228,8 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN as string | undefined;
         }
       }
 
-      // Scroll reveals
-      const reveals = document.querySelectorAll<HTMLElement>(".reveal");
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        reveals.forEach((el) => el.classList.add("is-visible"));
-      } else {
-        const observer = new IntersectionObserver(
-          (entries) => {
-            for (const entry of entries) {
-              if (entry.isIntersecting) {
-                entry.target.classList.add("is-visible");
-                observer.unobserve(entry.target);
-              }
-            }
-          },
-          { threshold: 0.08, rootMargin: "0px 0px -40px 0px" }
-        );
-        reveals.forEach((el) => observer.observe(el));
-      }
-
-      // Count-up animations
-      const countupEls = document.querySelectorAll<HTMLElement>("[data-countup]");
-      if (countupEls.length > 0 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        const animateCount = (el: HTMLElement) => {
-          const raw = el.dataset.countup ?? "";
-          const m = raw.match(/^([+]?)(\d+)(%?)$/);
-          if (!m) return;
-          const [, prefix, numStr, suffix] = m;
-          const end = parseInt(numStr, 10);
-          const dur = 1200;
-          const started = performance.now();
-          const tick = (now: number) => {
-            const p = Math.min(1, (now - started) / dur);
-            const eased = 1 - Math.pow(1 - p, 3);
-            el.textContent = `${prefix}${Math.round(eased * end)}${suffix}`;
-            if (p < 1) requestAnimationFrame(tick);
-          };
-          requestAnimationFrame(tick);
-        };
-        const countObs = new IntersectionObserver(
-          (entries) => {
-            for (const entry of entries) {
-              if (entry.isIntersecting) {
-                animateCount(entry.target as HTMLElement);
-                countObs.unobserve(entry.target);
-              }
-            }
-          },
-          { threshold: 0.5 }
-        );
-        countupEls.forEach((el) => countObs.observe(el));
-      }
+      // Scroll reveals, hero entrance, count-ups, magnetic CTAs…
+      initMotion();
     </script>
   </body>
 </html>
