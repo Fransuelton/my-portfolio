@@ -72,9 +72,36 @@ const links = [
 </footer>
 
 <style>
+  /* The footer sits (sticky) behind the page sheet from the very first paint,
+     so the browser counts its giant wordmark as on-screen — and it became the
+     LCP element. Keep it out of rendering until the end of the page is near.
+     Only with JS (.js-ready is set inline in <head>); without JS it's visible. */
+  :global(.js-ready) #site-footer:not([data-unveiled]) {
+    visibility: hidden;
+  }
+
   /* "fransuelton.dev" ≈ 6.6em wide in tight bold Helvetica → ~14.6vw fills the viewport */
   .footer-wordmark {
     font-size: 14.6vw;
     white-space: nowrap;
   }
 </style>
+
+<script>
+  const footer = document.getElementById("site-footer");
+  const end = document.getElementById("sheet-end");
+  if (footer && end && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        footer.setAttribute("data-unveiled", "");
+        io.disconnect();
+      },
+      // Unveil well before the curtain starts lifting.
+      { rootMargin: "0px 0px 400px 0px" },
+    );
+    io.observe(end);
+  } else {
+    footer?.setAttribute("data-unveiled", "");
+  }
+</script>

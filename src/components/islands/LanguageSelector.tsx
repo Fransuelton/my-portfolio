@@ -45,7 +45,7 @@ export default function LanguageSelector() {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-haspopup="listbox"
-        aria-label={`Language: ${LABELS[current].full}`}
+        aria-label={`${LABELS[current].code} — Language: ${LABELS[current].full}`}
         className="flex items-center gap-1 h-9 px-2.5 rounded-lg text-muted hover:text-text hover:bg-card transition-colors font-mono text-xs"
       >
         {LABELS[current].code}

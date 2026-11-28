@@ -67,7 +67,7 @@ const stats = [
         </p>
 
         <!-- Stack badges -->
-        <div class="flex flex-wrap gap-2" aria-label="Tech stack" data-stagger="sm">
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Tech stack" data-stagger="sm">
           {stack.slice(0, VISIBLE).map((item) => (
             <span class="font-mono text-xs px-2.5 py-1 rounded-lg bg-card border border-border text-muted hover:border-accent hover:text-accent transition-colors cursor-default">
               {item}
@@ -134,7 +134,9 @@ const stats = [
 </section>
 
 <script>
-  (async () => {
+  // Fetch only when About is about to scroll into view: keeps the GitHub API
+  // call off the critical loading path (it's well below the fold).
+  const loadGhStats = async () => {
     const CACHE_KEY = "gh_stats_fransuelton_v1";
     const TTL = 12 * 60 * 60 * 1000;
 
@@ -180,5 +182,20 @@ const stats = [
     el.appendChild(reposEl);
     el.appendChild(sep);
     el.appendChild(followEl);
-  })();
+  };
+
+  const ghTarget = document.getElementById("gh-stats");
+  if (ghTarget && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        io.disconnect();
+        loadGhStats();
+      },
+      { rootMargin: "600px 0px" },
+    );
+    io.observe(ghTarget);
+  } else {
+    loadGhStats();
+  }
 </script>

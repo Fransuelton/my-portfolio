@@ -2,11 +2,9 @@
  * Site-wide motion, driven by GSAP + ScrollTrigger.
  *
  * Markup opts in through data attributes, so sections stay plain .astro:
- *   [data-hero]          hero root (entrance timeline + scroll parallax)
- *   [data-hero-prompt]   "› fransuelton.dev" — typed in
- *   [data-hero-name]     h1 — chars rise out of a word mask
- *   [data-hero-item]     role / tagline / CTAs — fade up, staggered
+ *   [data-hero]          hero root — scroll-out parallax (entrance is CSS)
  *   [data-hero-content]  wrapper that drifts up as the hero scrolls away
+ *   [data-name-line]     the two name lines — drift apart on scroll
  *   [data-dot-field]     canvas dot grid that reacts to the pointer (fine pointers only)
  *   [data-brand-cursor]  the logo's block cursor — hops between [data-cursor-slot]s
  *   [data-showcase]      projects: sticky terminal window synced to the list
@@ -54,7 +52,7 @@ export function initMotion() {
       const cleanups: Cleanup[] = [];
 
       // Created top-to-bottom, so ScrollTrigger refreshes in page order.
-      hero(cleanups);
+      hero();
       marquee();
       labels();
       headings();
@@ -94,55 +92,15 @@ export function initMotion() {
 
 /* ── Hero ─────────────────────────────────────────────────── */
 
-function hero(cleanups: Cleanup[]) {
+/**
+ * The hero's *entrance* is pure CSS (Hero.astro) so it paints without waiting
+ * for this bundle. This only adds the scroll-out: content drifts up and dims,
+ * the dot grid lags behind and the two name lines drift apart.
+ */
+function hero() {
   const root = document.querySelector<HTMLElement>("[data-hero]");
   if (!root) return;
 
-  const prompt = root.querySelector<HTMLElement>("[data-hero-prompt]");
-  const name = root.querySelector<HTMLElement>("[data-hero-name]");
-  const items = root.querySelectorAll<HTMLElement>("[data-hero-item]");
-
-  const tl = gsap.timeline({ defaults: { ease: EASE }, delay: 0.1 });
-
-  // 1. The prompt types itself, like a terminal coming up.
-  if (prompt) {
-    const full = (prompt.textContent ?? "").trim();
-    const typed = { n: 0 };
-    prompt.textContent = "";
-    cleanups.push(() => (prompt.textContent = full));
-
-    tl.to(
-      typed,
-      {
-        n: full.length,
-        duration: full.length * 0.035,
-        ease: "none",
-        onUpdate: () => {
-          prompt.textContent = full.slice(0, Math.floor(typed.n));
-        },
-      },
-      0,
-    );
-  }
-
-  // 2. Name: each char rises out of its word's mask, overlapping the typing.
-  if (name) {
-    const split = SplitText.create(name, { type: "words,chars", mask: "words" });
-    // Give the masks room so ascenders/descenders aren't clipped at leading 0.95.
-    gsap.set(split.masks, { paddingBottom: "0.12em", marginBottom: "-0.12em" });
-    // Starts right away when there's no prompt to type first.
-    tl.from(split.chars, { yPercent: 115, duration: 1.1, stagger: 0.028 }, prompt ? 0.3 : 0.05);
-  }
-
-  // 3. Role, tagline, CTAs, meta bar — non-uniform gaps read as one
-  //    gesture, not a metronome.
-  const shift = prompt ? 0 : -0.2;
-  const at = [0.7, 0.8, 0.95, 1.2];
-  items.forEach((el, i) => {
-    tl.from(el, { autoAlpha: 0, y: 16, duration: 0.9 }, (at[i] ?? 1.2 + (i - 3) * 0.1) + shift);
-  });
-
-  // 4. Leaving the hero: content drifts up and dims, the dot grid lags behind.
   const content = root.querySelector("[data-hero-content]");
   const bg = root.querySelector(".hero-bg");
   gsap
@@ -168,7 +126,9 @@ function marquee() {
     const track = band.querySelector<HTMLElement>("[data-marquee-track]");
     if (!track) return;
 
-    const loop = gsap.to(track, { xPercent: -50, duration: 38, ease: "none", repeat: -1 });
+    // Starts paused: onToggle plays it only while the band is on screen
+    // (otherwise it would tick every frame during page load).
+    const loop = gsap.to(track, { xPercent: -50, duration: 38, ease: "none", repeat: -1, paused: true });
     const skewTo = gsap.quickTo(track, "skewX", { duration: 0.5, ease: "power3" });
     let dir = 1;
 
@@ -437,7 +397,7 @@ function showcase(animate: boolean): Cleanup | undefined {
   let z = 1;
 
   const dim = (active: number) =>
-    items.forEach((el, i) => (el.style.opacity = i === active ? "1" : "0.3"));
+    items.forEach((el, i) => el.toggleAttribute("data-inactive", i !== active));
   dim(0);
 
   const activate = (i: number) => {
@@ -492,7 +452,7 @@ function showcase(animate: boolean): Cleanup | undefined {
   });
 
   return () => {
-    items.forEach((el) => (el.style.opacity = ""));
+    items.forEach((el) => el.removeAttribute("data-inactive"));
     if (path) path.textContent = media[0].dataset.slug ?? "";
   };
 }

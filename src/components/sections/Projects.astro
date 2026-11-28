@@ -50,9 +50,9 @@ const total = String(featuredProjects.length).padStart(2, "0");
           featuredProjects.map((project, i) => (
             <li
               data-showcase-item
-              class="min-h-[62vh] flex flex-col justify-center gap-5 py-10 transition-opacity duration-500 ease-out"
+              class="showcase-item min-h-[62vh] flex flex-col justify-center gap-5 py-10"
             >
-              <span class="font-mono text-sm text-accent" aria-hidden="true">
+              <span class="showcase-num font-mono text-sm text-accent" aria-hidden="true">
                 {String(i + 1).padStart(2, "0")}
                 <span class="text-muted">/ {total}</span>
               </span>
@@ -154,3 +154,14 @@ const total = String(featuredProjects.length).padStart(2, "0");
     </div>
   </div>
 </section>
+
+<style>
+  /* Active project reads at full strength; the others recede to --muted.
+     Colour rather than opacity, so every item keeps AA contrast. */
+  .showcase-item :is(h3, .showcase-num) {
+    transition: color 400ms ease;
+  }
+  .showcase-item[data-inactive] :is(h3, .showcase-num) {
+    color: var(--muted);
+  }
+</style>

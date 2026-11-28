@@ -73,11 +73,11 @@ const overHero = /^\/(?:(?:en|es)\/?)?$/.test(Astro.url.pathname);
       <button
         id="cmd-palette-btn"
         class="hidden sm:inline-flex items-center gap-1.5 h-9 px-2.5 rounded-lg font-mono text-xs text-muted hover:text-text hover:bg-card transition-colors"
-        aria-label={t("cmd.open")}
         aria-keyshortcuts="Meta+k Control+k"
       >
+        <span class="sr-only">{t("cmd.open")}</span>
         <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-        <kbd class="font-mono text-[10px] opacity-70">⌘K</kbd>
+        <kbd class="font-mono text-[10px]">⌘K</kbd>
       </button>
 
       <!--
@@ -180,17 +180,16 @@ const overHero = /^\/(?:(?:en|es)\/?)?$/.test(Astro.url.pathname);
       visibility 0s linear 200ms;
   }
 
+  /* Full --muted (no opacity) so the numbers keep AA contrast */
   .nav-num {
     margin-right: 0.45em;
     font-size: 0.75em;
     color: var(--muted);
-    opacity: 0.6;
-    transition: color 200ms ease, opacity 200ms ease;
+    transition: color 200ms ease;
   }
   .nav-link:hover .nav-num,
   .nav-link.is-active .nav-num {
     color: var(--accent);
-    opacity: 1;
   }
 
   .mobile-menu {
