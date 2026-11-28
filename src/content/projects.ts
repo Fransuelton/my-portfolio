@@ -21,7 +21,7 @@ export const featuredProjects: Project[] = [
       en: "A customizable link tree inspired by LinkTree, built with Vue.js + TypeScript. Add buttons for social networks, portfolio, and contacts with a fully responsive design.",
       es: "Árbol de enlaces personalizable inspirado en LinkTree, desarrollado con Vue.js + TypeScript. Agrega botones para redes sociales, portafolio y contactos con diseño responsivo.",
     },
-    image: "https://github.com/Fransuelton/devlinks/raw/main/.github/project.jpg",
+    image: "/images/cover-devlinks.webp",
     // deployUrl removido: https://fransuelton.dev/links/ retorna 404.
     // Reative o deploy e devolva a chave para o botão "Demo" reaparecer.
     repositoryUrl: "https://github.com/Fransuelton/devlinks",
@@ -51,7 +51,7 @@ export const featuredProjects: Project[] = [
       en: "Modern fullstack app with Laravel and Vue.js built as a technical challenge. Full CRUD with image upload, robust validations, and automated tests.",
       es: "Aplicación fullstack moderna con Laravel y Vue.js desarrollada como desafío técnico. CRUD completo con carga de imágenes, validaciones robustas y pruebas automatizadas.",
     },
-    image: "https://github.com/Fransuelton/test-sync360/blob/main/.github/readme/screenshots/profile-desktop.png?raw=true",
+    image: "/images/cover-user-profile.webp",
     deployUrl: "https://test-sync360.vercel.app/",
     repositoryUrl: "https://github.com/Fransuelton/test-sync360",
     tech: ["Laravel", "PHP", "MySQL", "Vue.js"],
