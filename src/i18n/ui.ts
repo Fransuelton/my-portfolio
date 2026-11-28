@@ -52,6 +52,8 @@ export const ui = {
     "projects.page.repos":    "repositórios públicos",
     "projects.page.empty":    "Não foi possível carregar os repositórios. Confira no GitHub.",
     "projects.page.back":     "← Página inicial",
+    "projects.page.all":    "Todos",
+    "projects.page.filter": "Filtrar por linguagem",
 
     // Contact
     "contact.title":       "Vamos Conversar?",
@@ -175,6 +177,8 @@ export const ui = {
     "projects.page.repos":    "public repositories",
     "projects.page.empty":    "Could not load repositories. Check GitHub directly.",
     "projects.page.back":     "← Home",
+    "projects.page.all":    "All",
+    "projects.page.filter": "Filter by language",
 
     "contact.title":       "Let's Talk?",
     "contact.description": "I'm always open to new opportunities, collaborations, and interesting challenges. Send me an email",
@@ -292,6 +296,8 @@ export const ui = {
     "projects.page.repos":    "repositorios públicos",
     "projects.page.empty":    "No se pudieron cargar los repositorios. Consulta GitHub directamente.",
     "projects.page.back":     "← Inicio",
+    "projects.page.all":    "Todos",
+    "projects.page.filter": "Filtrar por lenguaje",
 
     "contact.title":       "¿Hablamos?",
     "contact.description": "Siempre estoy abierto a nuevas oportunidades, colaboraciones y desafíos interesantes. Envíame un email",
