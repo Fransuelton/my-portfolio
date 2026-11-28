@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Hero from "../components/sections/Hero.astro";
+import Marquee from "../components/ui/Marquee.astro";
 import About from "../components/sections/About.astro";
 import Services from "../components/sections/Services.astro";
 import Projects from "../components/sections/Projects.astro";
@@ -27,6 +28,7 @@ const alternates = getAlternateUrls(site, {
 >
   <main id="main-content" tabindex="-1">
     <Hero />
+    <Marquee />
     <About />
     <Services />
     <Projects />

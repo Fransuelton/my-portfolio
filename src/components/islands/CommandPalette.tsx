@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from "react";
-import { Moon, Sun, Monitor, Globe, Hash, Search, Terminal } from "lucide-react";
+import { Moon, Sun, Monitor, Globe, Hash, Search, Terminal, Briefcase } from "lucide-react";
 import { ui } from "../../i18n/ui";
 
 type Lang = "pt" | "en" | "es";
@@ -53,9 +53,13 @@ export default function CommandPalette() {
     setCurrentTheme(stored === "dark" || stored === "light" ? stored : "system");
   }, [isOpen]);
 
-  // Listen for header button
+  // Listen for header button / hero prompt (which may pass a starting query)
   useEffect(() => {
-    const open = () => setIsOpen(true);
+    const open = (e: Event) => {
+      const query = (e as CustomEvent<{ query?: string }>).detail?.query ?? "";
+      setQuery(query);
+      setIsOpen(true);
+    };
     document.addEventListener("open-command-palette", open);
     return () => document.removeEventListener("open-command-palette", open);
   }, []);
@@ -126,6 +130,12 @@ export default function CommandPalette() {
       dismiss();
     };
 
+    // Clicking any briefing trigger opens the modal (BriefingModal listens to them)
+    const openBriefing = () => {
+      dismiss();
+      setTimeout(() => document.querySelector<HTMLElement>("[data-briefing-trigger]")?.click(), 80);
+    };
+
     const goLang = (target: Lang) => {
       const url = alternates.find((a) => a.lang === BCP47[target])?.url;
       if (url) { dismiss(); setTimeout(() => { window.location.href = url; }, 80); }
@@ -151,7 +161,8 @@ export default function CommandPalette() {
       { id: "lang-pt", group: langGroup, label: "Português", sublabel: lang === "pt" ? "✓" : undefined, icon: <Globe size={13} />, action: () => goLang("pt"), keywords: ["pt","português","portuguese","brazil","brasil"] },
       { id: "lang-en", group: langGroup, label: "English",   sublabel: lang === "en" ? "✓" : undefined, icon: <Globe size={13} />, action: () => goLang("en"), keywords: ["en","english","inglês","inglés"] },
       { id: "lang-es", group: langGroup, label: "Español",   sublabel: lang === "es" ? "✓" : undefined, icon: <Globe size={13} />, action: () => goLang("es"), keywords: ["es","español","spanish","espanhol"] },
-      // Easter egg — only visible when query matches
+      // Hidden commands — only visible when the query matches
+      { id: "hire", group: "root@portfolio:~$", label: "sudo hire-me", sublabel: tl("cmd.hire"), icon: <Briefcase size={13} />, action: openBriefing, keywords: ["sudo","hire","hire-me","contratar","contrato","orçamento","presupuesto","quote"], hidden: true },
       { id: "sudo", group: "root@portfolio:~$", label: "sudo rm -rf /", icon: <Terminal size={13} />, action: () => setEasterEgg(true), keywords: ["sudo","rm","rf","delete","destroy","hack","root"], hidden: true },
     ];
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -161,8 +172,10 @@ export default function CommandPalette() {
     const q = query.toLowerCase().trim();
     if (!q) return items.filter((i) => !i.hidden);
     return items.filter((i) =>
-      i.label.toLowerCase().includes(q) ||
-      i.keywords.some((k) => k.includes(q))
+      // Hidden commands stay secret until you actually type `sudo …`
+      i.hidden
+        ? q.startsWith("sudo") && (q === "sudo" || i.label.includes(q))
+        : i.label.toLowerCase().includes(q) || i.keywords.some((k) => k.includes(q))
     );
   }, [items, query]);
 

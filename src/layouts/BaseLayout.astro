@@ -167,7 +167,14 @@ const cfToken = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN as string | undefined;
       {lang === "en" ? "Skip to main content" : lang === "es" ? "Ir al contenido principal" : "Ir ao conteúdo principal"}
     </a>
     <Header />
-    <slot />
+    <!--
+      Page "sheet": opaque and above the footer. The footer is sticky at the
+      bottom underneath it, so reaching the end lifts the sheet like a
+      curtain and reveals the footer (see Footer.astro).
+    -->
+    <div id="page-sheet" class="page-sheet">
+      <slot />
+    </div>
     <Footer />
     <!--
       client:idle, not client:load: both are opened by user intent, never on

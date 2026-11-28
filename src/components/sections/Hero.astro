@@ -9,7 +9,8 @@ const WHATSAPP_URL = "https://api.whatsapp.com/send?phone=558499778995";
 const roles = t("hero.roles").split(",");
 ---
 
-<section id="hero" data-hero class="relative min-h-screen flex items-center overflow-hidden">
+<!-- Height: one viewport minus the sticky header (4.5rem) that sits above it in the flow -->
+<section id="hero" data-hero class="relative min-h-[calc(100svh-4.5rem)] flex flex-col overflow-hidden">
   <!--
     Dot grid background. CSS draws the static grid; on fine pointers
     src/lib/motion.ts takes over with the canvas (dots light up and part
@@ -19,69 +20,84 @@ const roles = t("hero.roles").split(",");
     <canvas data-dot-field class="absolute inset-0 w-full h-full"></canvas>
   </div>
 
-  <div data-hero-content class="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 py-28">
-    <div class="max-w-2xl">
-      <!-- Brand prompt — same line as the OG card and LinkedIn banner -->
-      <p
-        data-hero-prompt
-        class="font-mono text-accent text-sm mb-8 min-h-5"
-        aria-hidden="true"
-      >
-        › fransuelton.dev
-      </p>
+  <div
+    data-hero-content
+    class="relative z-10 flex-1 flex flex-col justify-center w-full max-w-5xl mx-auto px-4 sm:px-6 pt-10 md:pt-12 pb-10"
+  >
+    <!--
+      Editorial name: sized off the viewport so it owns the width. The second
+      line is indented — and the two lines drift apart as the hero scrolls away.
+    -->
+    <h1
+      data-hero-name
+      class="hero-name font-bold text-text leading-[0.88] tracking-[-0.055em] mb-10 md:mb-14"
+    >
+      <span class="block" data-name-line>Fransuelton</span>
+      <span class="block pl-[8%] sm:pl-[18%]" data-name-line>Francisco</span>
+    </h1>
 
-      <!-- Name -->
-      <h1
-        data-hero-name
-        class="font-bold text-text leading-[0.95] text-5xl sm:text-6xl md:text-7xl mb-5"
-      >
-        <span class="block">Fransuelton</span>
-        <span class="block">Francisco</span>
-      </h1>
-
-      <!-- Role — typewriter loop (JS-driven) -->
-      <p
-        id="hero-role"
-        data-hero-item
-        class="font-mono text-muted text-xl sm:text-2xl mb-6"
-        aria-label={roles[0]}
-        data-roles={JSON.stringify(roles)}
-      >
-        <span data-role-text>{roles[0]}</span><span
-          data-cursor-slot
-          ><span data-brand-cursor class="brand-cursor" aria-hidden="true"></span></span
+    <div class="grid md:grid-cols-[minmax(0,1fr)_auto] gap-8 md:gap-12 md:items-end">
+      <div>
+        <!-- Role — typewriter loop (JS-driven) -->
+        <p
+          id="hero-role"
+          data-hero-item
+          class="font-mono text-text text-lg sm:text-2xl mb-3"
+          aria-label={roles[0]}
+          data-roles={JSON.stringify(roles)}
         >
-      </p>
+          <span data-role-text>{roles[0]}</span><span
+            data-cursor-slot
+            ><span data-brand-cursor class="brand-cursor" aria-hidden="true"></span></span
+          >
+        </p>
 
-      <!-- Tagline -->
-      <p
-        data-hero-item
-        class="text-muted text-base sm:text-lg leading-relaxed mb-10 max-w-lg"
-      >
-        {t("hero.tagline")}
-      </p>
+        <p data-hero-item class="text-muted text-base sm:text-lg leading-relaxed max-w-md">
+          {t("hero.tagline")}
+        </p>
+      </div>
 
       <!-- CTAs -->
-      <div data-hero-item class="flex flex-wrap gap-4">
+      <div data-hero-item class="flex flex-wrap gap-3">
         <a
           href={WHATSAPP_URL}
           data-briefing-trigger
           data-magnetic
           target="_blank"
           rel="noopener noreferrer"
-          class="btn-motion inline-flex items-center gap-2 px-6 py-3 rounded-xl font-mono text-sm font-semibold bg-accent text-on-accent hover:bg-accent-dim"
+          class="btn-motion inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-mono text-sm font-semibold bg-accent text-on-accent hover:bg-accent-dim"
         >
           {t("hero.cta.primary")}
         </a>
         <a
           href="#projects"
           data-magnetic
-          class="btn-motion inline-flex items-center gap-2 px-6 py-3 rounded-xl font-mono text-sm font-medium border border-border text-text hover:border-accent hover:text-accent"
+          class="btn-motion inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-mono text-sm font-medium border border-border-strong text-text hover:border-accent hover:text-accent"
         >
           {t("hero.cta.secondary")}
           <span aria-hidden="true">→</span>
         </a>
       </div>
+    </div>
+  </div>
+
+  <!-- Meta bar: availability + local time on the left, scroll cue on the right -->
+  <div data-hero-item class="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 pb-6">
+    <div class="flex items-center justify-between gap-6 pt-5 border-t border-border font-mono text-xs text-muted">
+      <p class="flex flex-wrap items-center gap-x-5 gap-y-1">
+        <span class="flex items-center gap-2.5">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="text-text">{t("hero.status")}</span>
+        </span>
+        <span class="hidden sm:inline">
+          {t("hero.location")} · <time data-local-time class="tabular-nums">--:--</time> GMT-3
+        </span>
+      </p>
+
+      <a href="#about" class="hidden sm:inline-flex items-center gap-2 hover:text-accent transition-colors">
+        {t("hero.scroll")}
+        <span class="scroll-cue" aria-hidden="true"></span>
+      </a>
     </div>
   </div>
 </section>
@@ -98,7 +114,75 @@ const roles = t("hero.roles").split(",");
   .hero-bg.is-live {
     background-image: none;
   }
+
+  /* Sized so the indented second line just fits the 5xl column at the cap
+     (≈ 5.8em incl. indent), and scales with the viewport below it. */
+  .hero-name {
+    font-size: clamp(3.25rem, 15.5vw, 10.5rem);
+  }
+
+  /* Availability dot with a soft radar ping */
+  .status-dot {
+    position: relative;
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background: #22c55e;
+  }
+  .status-dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: inherit;
+    animation: status-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+  @keyframes status-ping {
+    75%, 100% { transform: scale(2.6); opacity: 0; }
+  }
+
+  /* Scroll cue: a short line with a tick travelling down it */
+  .scroll-cue {
+    position: relative;
+    width: 1px;
+    height: 18px;
+    background: var(--border-strong);
+    overflow: hidden;
+  }
+  .scroll-cue::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: -50%;
+    width: 100%;
+    height: 50%;
+    background: var(--accent);
+    animation: scroll-cue 1.8s cubic-bezier(0.77, 0, 0.175, 1) infinite;
+  }
+  @keyframes scroll-cue {
+    to { top: 100%; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .status-dot::after,
+    .scroll-cue::after { animation: none; }
+  }
 </style>
+
+<script>
+  // Local time (Brazil, UTC-3) — refreshed every 30s.
+  const clock = document.querySelector<HTMLTimeElement>("[data-local-time]");
+  if (clock) {
+    const fmt = new Intl.DateTimeFormat("pt-BR", {
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZone: "America/Fortaleza",
+    });
+    const tick = () => (clock.textContent = fmt.format(new Date()));
+    tick();
+    setInterval(tick, 30_000);
+  }
+</script>
 
 <!-- Typewriter loop -->
 <script>
@@ -123,13 +207,13 @@ const roles = t("hero.roles").split(",");
     function tick() {
       if (deleting) {
         chars--;
-        text.textContent = roles[idx].slice(0, chars);
+        text!.textContent = roles[idx].slice(0, chars);
         if (chars === 0) { deleting = false; idx = (idx + 1) % roles.length; setTimeout(tick, PAUSE_NEXT); }
         else setTimeout(tick, DELETE_MS);
       } else {
         const role = roles[idx]; chars++;
-        text.textContent = role.slice(0, chars);
-        if (chars === role.length) { el.setAttribute("aria-label", role); deleting = true; setTimeout(tick, PAUSE_FULL); }
+        text!.textContent = role.slice(0, chars);
+        if (chars === role.length) { el!.setAttribute("aria-label", role); deleting = true; setTimeout(tick, PAUSE_FULL); }
         else setTimeout(tick, TYPING_MS);
       }
     }

@@ -15,7 +15,9 @@
  *   .reveal              generic block — fades up when it enters
  *   [data-stagger]       group whose children enter in a short cascade ("sm" = subtler)
  *   [data-clip]          image frame — clip-path reveal from the bottom
- *   [data-countup]       stat — counts up to its value
+ *   [data-odometer]      stat — digits roll into place like a mechanical counter
+ *   [data-marquee]       stack band — loops, speeds up / skews with scroll velocity
+ *   [data-wordmark]      footer wordmark — rises as the curtain footer is revealed
  *   [data-magnetic]      CTA — leans toward the pointer (fine pointers only)
  *
  * Decorative motion runs inside gsap.matchMedia() and is skipped entirely
@@ -53,12 +55,14 @@ export function initMotion() {
 
       // Created top-to-bottom, so ScrollTrigger refreshes in page order.
       hero(cleanups);
+      marquee();
       labels();
       headings();
       reveals();
       staggers();
       clips();
-      countups(cleanups);
+      odometers(cleanups);
+      footerReveal();
 
       if (fine) {
         dotField(cleanups);
@@ -126,13 +130,16 @@ function hero(cleanups: Cleanup[]) {
     const split = SplitText.create(name, { type: "words,chars", mask: "words" });
     // Give the masks room so ascenders/descenders aren't clipped at leading 0.95.
     gsap.set(split.masks, { paddingBottom: "0.12em", marginBottom: "-0.12em" });
-    tl.from(split.chars, { yPercent: 115, duration: 1.1, stagger: 0.028 }, 0.3);
+    // Starts right away when there's no prompt to type first.
+    tl.from(split.chars, { yPercent: 115, duration: 1.1, stagger: 0.028 }, prompt ? 0.3 : 0.05);
   }
 
-  // 3. Role, tagline, CTAs — non-uniform gaps read as one gesture, not a metronome.
-  const at = [0.7, 0.82, 0.98];
+  // 3. Role, tagline, CTAs, meta bar — non-uniform gaps read as one
+  //    gesture, not a metronome.
+  const shift = prompt ? 0 : -0.2;
+  const at = [0.7, 0.8, 0.95, 1.2];
   items.forEach((el, i) => {
-    tl.from(el, { autoAlpha: 0, y: 16, duration: 0.9 }, at[i] ?? 0.98 + (i - 2) * 0.1);
+    tl.from(el, { autoAlpha: 0, y: 16, duration: 0.9 }, (at[i] ?? 1.2 + (i - 3) * 0.1) + shift);
   });
 
   // 4. Leaving the hero: content drifts up and dims, the dot grid lags behind.
@@ -144,7 +151,49 @@ function hero(cleanups: Cleanup[]) {
       defaults: { ease: "none" },
     })
     .to(content, { yPercent: -14, opacity: 0.2 }, 0)
-    .to(bg, { yPercent: 18 }, 0);
+    .to(bg, { yPercent: 18 }, 0)
+    // The two name lines drift apart — "Francisco" slides right.
+    .to(root.querySelectorAll("[data-name-line]"), { xPercent: (i) => (i === 0 ? -4 : 7) }, 0);
+}
+
+/* ── Stack marquee ────────────────────────────────────────── */
+
+/**
+ * Infinite loop (the track holds two identical copies, so moving it -50%
+ * lands exactly where it started). Scrolling pushes it: it speeds up in the
+ * scroll direction and leans into it, then eases back to its idle drift.
+ */
+function marquee() {
+  gsap.utils.toArray<HTMLElement>("[data-marquee]").forEach((band) => {
+    const track = band.querySelector<HTMLElement>("[data-marquee-track]");
+    if (!track) return;
+
+    const loop = gsap.to(track, { xPercent: -50, duration: 38, ease: "none", repeat: -1 });
+    const skewTo = gsap.quickTo(track, "skewX", { duration: 0.5, ease: "power3" });
+    let dir = 1;
+
+    const settle = () => {
+      skewTo(0);
+      gsap.to(loop, { timeScale: dir, duration: 1.2, ease: "power2.out", overwrite: true });
+    };
+
+    ScrollTrigger.create({
+      trigger: band,
+      start: "top bottom",
+      end: "bottom top",
+      // Don't burn frames while it's off-screen.
+      onToggle: (self) => loop.paused(!self.isActive),
+      onUpdate: (self) => {
+        const v = self.getVelocity();
+        dir = self.direction;
+        const boost = gsap.utils.clamp(1, 7, 1 + Math.abs(v) / 350);
+        gsap.to(loop, { timeScale: boost * dir, duration: 0.25, ease: "power2.out", overwrite: true });
+        skewTo(gsap.utils.clamp(-7, 7, v / -280));
+      },
+    });
+
+    ScrollTrigger.addEventListener("scrollEnd", settle);
+  });
 }
 
 /**
@@ -558,27 +607,93 @@ function clips() {
   });
 }
 
-function countups(cleanups: Cleanup[]) {
-  gsap.utils.toArray<HTMLElement>("[data-countup]").forEach((el) => {
-    const raw = el.dataset.countup ?? "";
-    const m = raw.match(/^([+]?)(\d+)(%?)$/);
-    if (!m) return;
-    const [, prefix, num, suffix] = m;
-    const counter = { v: 0 };
+/**
+ * Stats roll in like a mechanical counter: each digit is a column holding
+ * 0–9 twice, and spins down to its value (so every digit makes at least one
+ * full turn). Prefix/suffix ("+", "%") stay put. The final value lives in
+ * aria-label, the spinning columns are aria-hidden.
+ */
+function odometers(cleanups: Cleanup[]) {
+  gsap.utils.toArray<HTMLElement>("[data-odometer]").forEach((el) => {
+    const raw = el.dataset.odometer ?? "";
+    if (!/\d/.test(raw)) return;
 
-    el.textContent = `${prefix}0${suffix}`;
-    cleanups.push(() => (el.textContent = raw));
+    const original = el.innerHTML;
+    el.setAttribute("aria-label", raw);
+    el.textContent = "";
 
-    gsap.to(counter, {
-      v: Number(num),
-      duration: 1.4,
-      ease: "power3.out",
-      snap: { v: 1 },
-      onUpdate: () => {
-        el.textContent = `${prefix}${counter.v}${suffix}`;
-      },
-      scrollTrigger: { trigger: el, start: "top 90%", once: true },
+    const wrap = document.createElement("span");
+    wrap.className = "odo";
+    wrap.setAttribute("aria-hidden", "true");
+
+    const strips: Array<{ strip: HTMLElement; digit: number }> = [];
+    for (const ch of raw) {
+      if (/\d/.test(ch)) {
+        const col = document.createElement("span");
+        col.className = "odo-col";
+        const strip = document.createElement("span");
+        strip.className = "odo-strip";
+        for (let n = 0; n < 20; n++) {
+          const d = document.createElement("span");
+          d.textContent = String(n % 10);
+          strip.appendChild(d);
+        }
+        col.appendChild(strip);
+        wrap.appendChild(col);
+        strips.push({ strip, digit: Number(ch) });
+      } else {
+        const s = document.createElement("span");
+        s.textContent = ch;
+        wrap.appendChild(s);
+      }
+    }
+    el.appendChild(wrap);
+
+    cleanups.push(() => {
+      el.innerHTML = original;
+      el.removeAttribute("aria-label");
     });
+
+    // Each strip is 20 rows tall: row k sits at yPercent -(k / 20) * 100.
+    gsap.to(
+      strips.map((s) => s.strip),
+      {
+        yPercent: (i: number) => -((10 + strips[i].digit) / 20) * 100,
+        duration: 2,
+        ease: "expo.out",
+        stagger: 0.12,
+        scrollTrigger: { trigger: el, start: "top 88%", once: true },
+      },
+    );
+  });
+}
+
+/* ── Footer ───────────────────────────────────────────────── */
+
+/**
+ * The footer is sticky underneath the page sheet, so its own position never
+ * changes — the reveal is measured off the sheet's bottom edge instead, and
+ * the wordmark's letters rise in step with the curtain lifting (scrubbed).
+ */
+function footerReveal() {
+  const sheet = document.getElementById("page-sheet");
+  const footer = document.getElementById("site-footer");
+  const mark = footer?.querySelector<HTMLElement>("[data-wordmark]");
+  if (!sheet || !footer || !mark) return;
+
+  const split = SplitText.create(mark, { type: "chars", mask: "chars" });
+  gsap.set(split.masks, { paddingBottom: "0.1em", marginBottom: "-0.1em" });
+
+  gsap.from(split.chars, {
+    yPercent: 110,
+    ease: "none",
+    stagger: 0.04,
+    scrollTrigger: {
+      trigger: sheet,
+      start: "bottom bottom",
+      end: () => `+=${footer.offsetHeight}`,
+      scrub: 0.6,
+    },
   });
 }
 

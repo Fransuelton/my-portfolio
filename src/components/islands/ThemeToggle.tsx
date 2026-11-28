@@ -42,7 +42,7 @@ export default function ThemeToggle() {
       onClick={cycle}
       aria-label={`Theme: ${LABELS[theme]}. Click to switch.`}
       title={LABELS[theme]}
-      className="flex items-center justify-center w-9 h-9 rounded-lg border border-border text-muted hover:text-accent hover:border-accent transition-colors"
+      className="flex items-center justify-center w-9 h-9 rounded-lg text-muted hover:text-text hover:bg-card transition-colors"
     >
       {theme === "dark"   && <Moon    size={15} />}
       {theme === "light"  && <Sun     size={15} />}

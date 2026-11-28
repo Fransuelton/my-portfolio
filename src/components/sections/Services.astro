@@ -8,80 +8,118 @@ const t = useTranslations(lang);
 
 const WHATSAPP_URL = "https://api.whatsapp.com/send?phone=558499778995";
 
-const services: Array<{
-  titleKey: TranslationKey;
-  descKey: TranslationKey;
-  icon: string;
-  serviceIndex: number;
-}> = [
-  {
-    icon: `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`,
-    titleKey: "services.web.title",
-    descKey:  "services.web.desc",
-    serviceIndex: 0,
-  },
-  {
-    icon: `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>`,
-    titleKey: "services.api.title",
-    descKey:  "services.api.desc",
-    serviceIndex: 1,
-  },
-  {
-    icon: `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
-    titleKey: "services.maint.title",
-    descKey:  "services.maint.desc",
-    serviceIndex: 2,
-  },
+const services: Array<{ titleKey: TranslationKey; descKey: TranslationKey }> = [
+  { titleKey: "services.web.title",   descKey: "services.web.desc" },
+  { titleKey: "services.api.title",   descKey: "services.api.desc" },
+  { titleKey: "services.maint.title", descKey: "services.maint.desc" },
 ];
 ---
 
-<section id="services" class="py-20 md:py-28">
+<section id="services" class="py-24 md:py-36">
   <div class="w-full max-w-5xl mx-auto px-4 sm:px-6">
     <!-- Heading -->
-    <div class="mb-12">
+    <div class="mb-12 md:mb-16">
       <p class="font-mono text-xs text-muted uppercase tracking-widest mb-3" aria-hidden="true">
         <span class="text-accent">›</span> <span data-scramble>{t("nav.services").toLowerCase()}</span><span data-cursor-slot class="cursor-slot--label"></span>
       </p>
-      <h2 data-split class="font-bold text-text text-3xl md:text-4xl mb-2">
+      <h2 data-split class="font-bold text-text text-4xl md:text-6xl tracking-[-0.04em] leading-[1.02] mb-3">
         {t("services.title")}
       </h2>
-      <p class="reveal text-muted text-base">{t("services.subtitle")}</p>
+      <p class="reveal text-muted text-base md:text-lg">{t("services.subtitle")}</p>
     </div>
 
-    <!-- Cards -->
-    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5" data-stagger>
+    <!--
+      Numbered rows instead of icon cards. The whole row is clickable through a
+      stretched link on the title (so the link's accessible name stays short and
+      the description is still read as normal text).
+    -->
+    <ol class="border-t border-border" data-stagger>
       {
-        services.map(({ icon, titleKey, descKey, serviceIndex }) => (
-          <div class="card-spotlight group bg-card border border-border rounded-2xl p-6 flex flex-col gap-4 hover:border-accent card-motion hover:-translate-y-0.5 shadow-[var(--card-shadow)] hover:shadow-[var(--hover-shadow)]">
-            <!-- Icon -->
-            <div
-              class="w-11 h-11 rounded-xl flex items-center justify-center text-accent shrink-0"
-              style="background: var(--accent-glow);"
-              set:html={icon}
-            />
+        services.map(({ titleKey, descKey }, i) => (
+          <li class="service-row group relative border-b border-border">
+            <span class="service-fill" aria-hidden="true" />
+            <div class="relative grid grid-cols-[2.75rem_minmax(0,1fr)_auto] md:grid-cols-[4.5rem_minmax(0,1fr)_minmax(0,1fr)_auto] gap-x-4 md:gap-x-8 gap-y-3 items-center py-8 md:py-11 md:px-4">
+              <span class="font-mono text-sm text-accent" aria-hidden="true">
+                {String(i + 1).padStart(2, "0")}
+              </span>
 
-            <h3 class="font-semibold text-text text-base">
-              {t(titleKey)}
-            </h3>
+              <h3 class="service-title font-bold text-text text-2xl md:text-4xl tracking-[-0.03em] leading-tight">
+                <a
+                  href={WHATSAPP_URL}
+                  data-briefing-trigger
+                  data-service-index={String(i)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="before:absolute before:inset-0 before:content-[''] focus-visible:outline-none"
+                >
+                  {t(titleKey)}
+                  <span class="sr-only"> — {t("services.cta")}</span>
+                </a>
+              </h3>
 
-            <p class="text-muted text-sm leading-relaxed flex-1">
-              {t(descKey)}
-            </p>
+              <p class="col-span-full md:col-span-1 order-last md:order-none text-muted text-sm leading-relaxed md:pl-0 pl-[calc(2.75rem+1rem)]">
+                {t(descKey)}
+              </p>
 
-            <a
-              href={WHATSAPP_URL}
-              data-briefing-trigger
-              data-service-index={String(serviceIndex)}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center gap-1.5 font-mono text-sm text-accent hover:text-accent-dim transition-colors group-hover:translate-x-0.5 duration-200"
-            >
-              {t("services.cta")}
-              <span aria-hidden="true">→</span>
-            </a>
-          </div>
+              <span class="service-arrow" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </span>
+            </div>
+          </li>
         ))
       }
-    </div>
+    </ol>
   </div>
 </section>
+
+<style>
+  /* Hover: the row fills from the bottom, title nudges right, arrow turns
+     and fills. Gated to real hover devices by @media (hover: hover). */
+  .service-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--card);
+    clip-path: inset(100% 0 0 0);
+    transition: clip-path 450ms var(--ease-out);
+  }
+
+  .service-title {
+    transition: translate 450ms var(--ease-out);
+  }
+
+  .service-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 9999px;
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    rotate: -45deg;
+    transition: rotate 450ms var(--ease-out), background-color 200ms ease,
+      border-color 200ms ease, color 200ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .service-row:hover .service-fill { clip-path: inset(0 0 0 0); }
+    .service-row:hover .service-title { translate: 0.5rem 0; }
+    .service-row:hover .service-arrow {
+      rotate: 0deg;
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--on-accent);
+    }
+  }
+
+  /* Keyboard: the stretched link's focus ring goes on the whole row */
+  .service-row:has(a:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+
+  @media (max-width: 767px) {
+    .service-arrow { width: 2.5rem; height: 2.5rem; }
+  }
+</style>

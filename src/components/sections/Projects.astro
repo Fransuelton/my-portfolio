@@ -13,23 +13,23 @@ const projectsPath =
 const total = String(featuredProjects.length).padStart(2, "0");
 ---
 
-<section id="projects" class="py-20 md:py-28">
+<section id="projects" class="py-24 md:py-36">
   <div class="w-full max-w-5xl mx-auto px-4 sm:px-6">
     <!-- Heading -->
-    <div class="flex flex-wrap items-start justify-between gap-6 mb-12">
+    <div class="flex flex-wrap items-end justify-between gap-6 mb-12 lg:mb-4">
       <div>
         <p class="font-mono text-xs text-muted uppercase tracking-widest mb-3" aria-hidden="true">
           <span class="text-accent">›</span> <span data-scramble>{t("nav.projects").toLowerCase()}</span><span data-cursor-slot class="cursor-slot--label"></span>
         </p>
-        <h2 data-split class="font-bold text-text text-3xl md:text-4xl mb-2">
+        <h2 data-split class="font-bold text-text text-4xl md:text-6xl tracking-[-0.04em] leading-[1.02] mb-3">
           {t("projects.title")}
         </h2>
-        <p class="reveal text-muted text-base">{t("projects.subtitle")}</p>
+        <p class="reveal text-muted text-base md:text-lg">{t("projects.subtitle")}</p>
       </div>
 
       <a
         href={getLocalePath(lang, projectsPath)}
-        class="reveal btn-motion inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-mono text-sm border border-border text-text hover:border-accent hover:text-accent shrink-0 self-start"
+        class="reveal btn-motion inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-mono text-sm border border-border-strong text-text hover:border-accent hover:text-accent shrink-0"
       >
         {t("projects.more")}
         <span aria-hidden="true">→</span>
@@ -50,7 +50,7 @@ const total = String(featuredProjects.length).padStart(2, "0");
           featuredProjects.map((project, i) => (
             <li
               data-showcase-item
-              class="min-h-[75vh] flex flex-col justify-center gap-5 py-10 transition-opacity duration-500 ease-out"
+              class="min-h-[62vh] flex flex-col justify-center gap-5 py-10 transition-opacity duration-500 ease-out"
             >
               <span class="font-mono text-sm text-accent" aria-hidden="true">
                 {String(i + 1).padStart(2, "0")}

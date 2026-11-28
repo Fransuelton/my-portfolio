@@ -46,7 +46,7 @@ export default function LanguageSelector() {
         aria-expanded={open}
         aria-haspopup="listbox"
         aria-label={`Language: ${LABELS[current].full}`}
-        className="flex items-center gap-1 px-2.5 py-2 rounded-lg border border-border text-muted hover:text-accent hover:border-accent transition-colors font-mono text-xs"
+        className="flex items-center gap-1 h-9 px-2.5 rounded-lg text-muted hover:text-text hover:bg-card transition-colors font-mono text-xs"
       >
         {LABELS[current].code}
         <ChevronDown

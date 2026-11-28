@@ -26,6 +26,7 @@
   --color-accent-dim: var(--accent-dim);
   --color-on-accent:  var(--on-accent);
   --color-border:     var(--border);
+  --color-border-strong: var(--border-strong);
 }
 
 /* ── Theme tokens ──────────────────────────────────────────── */
@@ -164,6 +165,36 @@
   .motion-pending [data-stagger] > * {
     visibility: hidden;
   }
+}
+
+/* ── Page sheet (curtain over the sticky footer) ──────────── */
+.page-sheet {
+  position: relative;
+  z-index: 10;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  border-bottom-left-radius: 2rem;
+  border-bottom-right-radius: 2rem;
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.45);
+}
+
+/* ── Odometer stats (built at runtime by motion.ts → odometers) ── */
+.odo {
+  display: inline-flex;
+  line-height: 1;
+}
+.odo-col {
+  display: inline-block;
+  height: 1em;
+  overflow: hidden;
+}
+.odo-strip {
+  display: flex;
+  flex-direction: column;
+}
+.odo-strip > span {
+  display: block;
+  height: 1em;
 }
 
 /* ── Brand cursor ───────────────────────────────────────────

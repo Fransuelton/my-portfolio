@@ -16,38 +16,70 @@ const navLinks = [
   { href: "#projects", label: t("nav.projects") },
   { href: "#contact",  label: t("nav.contact") },
 ];
+const num = (i: number) => String(i + 1).padStart(2, "0");
+
+// Home pages open on the hero, which has its own CTA. Start with the header
+// CTA hidden there (set in the HTML so it doesn't flash before JS runs); the
+// script below shows it once the hero scrolls out of view.
+const overHero = /^\/(?:(?:en|es)\/?)?$/.test(Astro.url.pathname);
 ---
 
-<header id="site-header" class="sticky top-3 z-40 px-4">
-  <div
-    class="max-w-5xl mx-auto rounded-2xl border border-border flex items-center justify-between px-4 py-3 backdrop-blur-md"
-    style="background: var(--header-bg);"
-  >
+<!--
+  Editorial header: no box. Transparent over the top of the page, aligned to
+  the same 5xl column as the content; once you scroll, a blurred bar with a
+  hairline fades in behind it. It slides away while scrolling down and comes
+  back on any scroll up (script below).
+-->
+<header id="site-header" class="site-header sticky top-0 z-40" data-over-hero={overHero ? "" : undefined}>
+  <div class="header-bar" aria-hidden="true"></div>
+
+  <div class="relative max-w-5xl mx-auto px-4 sm:px-6 h-[4.5rem] flex items-center justify-between gap-6">
     <!-- Logo -->
     <a
       href={getLocalePath(lang)}
       aria-label="Fransuelton Francisco — Home"
       class="flex shrink-0 transition-opacity hover:opacity-70"
     >
-      <Logo size={48} />
+      <Logo size={40} />
     </a>
 
-    <!-- Desktop nav -->
-    <nav class="hidden md:flex items-center gap-7" aria-label="Navegação principal">
+    <!-- Desktop nav: numbered, like the services and projects lists -->
+    <nav class="hidden md:flex items-center gap-8" aria-label="Navegação principal">
       {
-        navLinks.map(({ href, label }) => (
-          <a
-            href={href}
-            class="font-mono text-sm text-muted hover:text-accent transition-colors"
-          >
+        navLinks.map(({ href, label }, i) => (
+          <a href={href} class="nav-link font-mono text-sm text-muted hover:text-text transition-colors">
+            <span class="nav-num" aria-hidden="true">{num(i)}</span>
             {label}
           </a>
         ))
       }
     </nav>
 
-    <!-- Right: theme toggle + language selector + CTA + mobile toggle -->
-    <div class="flex items-center gap-2">
+    <!-- Right: palette · theme · language · CTA · mobile toggle -->
+    <div class="flex items-center gap-1">
+      <!-- CTA — falls back to WhatsApp if JS is not available. Placed first so the
+        icons stay pinned to the right edge while it is hidden over the hero. -->
+      <a
+        href={WHATSAPP_URL}
+        data-briefing-trigger
+        target="_blank"
+        rel="noopener noreferrer"
+        class="header-cta btn-motion hidden sm:inline-flex items-center gap-1.5 mr-2 px-4 py-2 rounded-lg font-mono text-xs font-semibold bg-accent text-on-accent hover:bg-accent-dim"
+      >
+        {t("nav.quote")}
+      </a>
+
+      <!-- ⌘K command palette trigger -->
+      <button
+        id="cmd-palette-btn"
+        class="hidden sm:inline-flex items-center gap-1.5 h-9 px-2.5 rounded-lg font-mono text-xs text-muted hover:text-text hover:bg-card transition-colors"
+        aria-label={t("cmd.open")}
+        aria-keyshortcuts="Meta+k Control+k"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <kbd class="font-mono text-[10px] opacity-70">⌘K</kbd>
+      </button>
+
       <!--
         client:idle: the inline anti-FOUC script in BaseLayout already applied
         the correct theme before first paint, so these only need to be
@@ -56,63 +88,19 @@ const navLinks = [
       <ThemeToggle client:idle />
       <LanguageSelector client:idle />
 
-      <!-- ⌘K command palette trigger -->
-      <button
-        id="cmd-palette-btn"
-        class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border font-mono text-xs text-muted hover:text-accent hover:border-accent transition-colors"
-        aria-label={t("cmd.open")}
-        aria-keyshortcuts="Meta+k Control+k"
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-        <kbd class="font-mono text-[10px] opacity-60">⌘K</kbd>
-      </button>
-
-      <!-- CTA — falls back to WhatsApp if JS is not available -->
-      <a
-        href={WHATSAPP_URL}
-        data-briefing-trigger
-        target="_blank"
-        rel="noopener noreferrer"
-        class="btn-motion hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-lg font-mono text-xs font-semibold bg-accent text-on-accent hover:bg-accent-dim"
-      >
-        {t("nav.quote")}
-      </a>
-
       <!-- Mobile hamburger -->
       <button
         id="menu-btn"
-        class="md:hidden p-2 rounded-lg border border-border text-muted hover:text-accent hover:border-accent transition-colors"
+        class="md:hidden flex items-center justify-center w-9 h-9 rounded-lg text-muted hover:text-text hover:bg-card transition-colors"
         aria-label={lang === "en" ? "Open menu" : lang === "es" ? "Abrir menú" : "Abrir menu"}
         aria-expanded="false"
         aria-controls="mobile-menu"
       >
-        <svg
-          id="icon-open"
-          xmlns="http://www.w3.org/2000/svg"
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          aria-hidden="true"
-        >
-          <line x1="3" y1="6" x2="21" y2="6"/>
-          <line x1="3" y1="12" x2="21" y2="12"/>
-          <line x1="3" y1="18" x2="21" y2="18"/>
+        <svg id="icon-open" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <line x1="4" y1="9" x2="20" y2="9"/>
+          <line x1="4" y1="15" x2="20" y2="15"/>
         </svg>
-        <svg
-          id="icon-close"
-          xmlns="http://www.w3.org/2000/svg"
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          aria-hidden="true"
-          class="hidden"
-        >
+        <svg id="icon-close" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="hidden">
           <line x1="18" y1="6" x2="6" y2="18"/>
           <line x1="6" y1="6" x2="18" y2="18"/>
         </svg>
@@ -120,30 +108,30 @@ const navLinks = [
     </div>
   </div>
 
-  <!-- Mobile drawer -->
+  <!-- Mobile menu: big editorial type, same numbering -->
   <nav
     id="mobile-menu"
-    class="hidden md:hidden max-w-5xl mx-auto mt-2 rounded-2xl border border-border p-4 flex flex-col gap-1"
-    style="background: var(--header-bg);"
+    class="mobile-menu hidden md:hidden absolute inset-x-0 top-full"
     aria-label="Navegação mobile"
   >
-    {
-      navLinks.map(({ href, label }) => (
-        <a
-          href={href}
-          class="font-mono text-sm text-text hover:text-accent transition-colors py-2.5 px-2 rounded-lg hover:bg-card border border-transparent hover:border-border"
-        >
-          {label}
-        </a>
-      ))
-    }
-    <div class="mt-2 pt-2 border-t border-border">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-4 pb-8 flex flex-col">
+      {
+        navLinks.map(({ href, label }, i) => (
+          <a
+            href={href}
+            class="flex items-baseline gap-4 py-3 border-b border-border font-bold text-3xl tracking-[-0.03em] text-text hover:text-accent transition-colors"
+          >
+            <span class="font-mono text-sm font-normal text-accent tracking-normal" aria-hidden="true">{num(i)}</span>
+            {label}
+          </a>
+        ))
+      }
       <a
         href={WHATSAPP_URL}
         data-briefing-trigger
         target="_blank"
         rel="noopener noreferrer"
-        class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-mono text-sm font-semibold bg-accent text-on-accent hover:bg-accent-dim transition-colors"
+        class="btn-motion mt-6 flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl font-mono text-sm font-semibold bg-accent text-on-accent hover:bg-accent-dim"
       >
         {t("nav.quote")}
       </a>
@@ -151,31 +139,137 @@ const navLinks = [
   </nav>
 </header>
 
+<style>
+  /* Backdrop layer: invisible at the very top, fades in once scrolled */
+  .header-bar {
+    position: absolute;
+    inset: 0;
+    background: var(--header-bg);
+    backdrop-filter: blur(14px) saturate(1.4);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    border-bottom: 1px solid var(--border);
+    opacity: 0;
+    transition: opacity 300ms ease;
+  }
+  .site-header[data-scrolled] .header-bar,
+  .site-header[data-menu-open] .header-bar {
+    opacity: 1;
+  }
+
+  /* Hide on scroll down / reveal on scroll up */
+  .site-header {
+    transition: translate 450ms var(--ease-out);
+  }
+  .site-header[data-hidden] {
+    translate: 0 -100%;
+  }
+
+  /* CTA: hidden while the hero (and its own CTA) is on screen.
+     visibility is delayed on the way out so it's also removed from the tab
+     order, without cutting the fade short. */
+  .header-cta {
+    transition: opacity 250ms ease, translate 400ms var(--ease-out),
+      scale 120ms var(--ease-out), background-color 200ms ease,
+      visibility 0s linear 0s;
+  }
+  .site-header[data-over-hero] .header-cta {
+    opacity: 0;
+    translate: 0 -6px;
+    visibility: hidden;
+    transition: opacity 200ms ease, translate 300ms var(--ease-out),
+      visibility 0s linear 200ms;
+  }
+
+  .nav-num {
+    margin-right: 0.45em;
+    font-size: 0.75em;
+    color: var(--muted);
+    opacity: 0.6;
+    transition: color 200ms ease, opacity 200ms ease;
+  }
+  .nav-link:hover .nav-num,
+  .nav-link.is-active .nav-num {
+    color: var(--accent);
+    opacity: 1;
+  }
+
+  .mobile-menu {
+    background: var(--header-bg);
+    backdrop-filter: blur(14px) saturate(1.4);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    border-bottom: 1px solid var(--border);
+  }
+</style>
+
 <script>
   document.getElementById("cmd-palette-btn")?.addEventListener("click", () => {
     document.dispatchEvent(new CustomEvent("open-command-palette"));
   });
 
+  const header = document.getElementById("site-header");
   const btn = document.getElementById("menu-btn") as HTMLButtonElement | null;
   const menu = document.getElementById("mobile-menu");
   const iconOpen = document.getElementById("icon-open");
   const iconClose = document.getElementById("icon-close");
 
-  btn?.addEventListener("click", () => {
-    const isOpen = !menu?.classList.contains("hidden");
-    menu?.classList.toggle("hidden", isOpen);
-    iconOpen?.classList.toggle("hidden", !isOpen);
-    iconClose?.classList.toggle("hidden", isOpen);
-    btn.setAttribute("aria-expanded", String(!isOpen));
-  });
+  const setMenu = (open: boolean) => {
+    menu?.classList.toggle("hidden", !open);
+    iconOpen?.classList.toggle("hidden", open);
+    iconClose?.classList.toggle("hidden", !open);
+    btn?.setAttribute("aria-expanded", String(open));
+    header?.toggleAttribute("data-menu-open", open);
+  };
 
-  // Close drawer when an anchor link is clicked
-  menu?.querySelectorAll("a[href^='#']").forEach((link) => {
-    link.addEventListener("click", () => {
-      menu.classList.add("hidden");
-      iconOpen?.classList.remove("hidden");
-      iconClose?.classList.add("hidden");
-      btn?.setAttribute("aria-expanded", "false");
-    });
-  });
+  btn?.addEventListener("click", () => setMenu(menu?.classList.contains("hidden") ?? false));
+
+  // Close the menu when one of its links is used
+  menu?.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => setMenu(false)));
+
+  // Scroll state: backdrop once off the top; hide going down, show going up.
+  if (header) {
+    let lastY = window.scrollY;
+    let ticking = false;
+
+    const update = () => {
+      const y = window.scrollY;
+      const delta = y - lastY;
+      header.toggleAttribute("data-scrolled", y > 8);
+
+      const keepVisible =
+        y < 160 ||
+        header.hasAttribute("data-menu-open") ||
+        header.contains(document.activeElement);
+
+      if (keepVisible || delta < -4) header.removeAttribute("data-hidden");
+      else if (delta > 4) header.setAttribute("data-hidden", "");
+
+      lastY = y;
+      ticking = false;
+    };
+
+    document.addEventListener(
+      "scroll",
+      () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(update);
+        }
+      },
+      { passive: true },
+    );
+    // Show the header CTA only once the hero has scrolled out of view.
+    const hero = document.getElementById("hero");
+    if (hero) {
+      new IntersectionObserver(
+        ([entry]) => header.toggleAttribute("data-over-hero", entry.intersectionRatio >= 0.15),
+        { rootMargin: "-80px 0px 0px 0px", threshold: 0.15 },
+      ).observe(hero);
+    } else {
+      header.removeAttribute("data-over-hero");
+    }
+
+    // Keyboard users tabbing into a hidden header bring it back.
+    header.addEventListener("focusin", () => header.removeAttribute("data-hidden"));
+    update();
+  }
 </script>

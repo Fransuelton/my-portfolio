@@ -6,34 +6,75 @@ const lang = (Astro.currentLocale as Lang) ?? "pt";
 const t = useTranslations(lang);
 const year = new Date().getFullYear();
 const START_YEAR = 2023;
+
+const links = [
+  { href: "https://github.com/Fransuelton", label: "GitHub" },
+  { href: "https://www.linkedin.com/in/fransuelton/", label: "LinkedIn" },
+  { href: "mailto:contato@fransuelton.dev", label: "Email" },
+];
 ---
 
-<footer class="border-t border-border mt-8">
-  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+<!--
+  Curtain footer: sticky at the bottom *underneath* #page-sheet (z-index 0
+  vs 10), so it's revealed as the page lifts off it. The wordmark rises in
+  step with that reveal (src/lib/motion.ts → footerReveal).
+-->
+<footer id="site-footer" class="sticky bottom-0 z-0 overflow-hidden">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-16 md:pt-24">
+    <div class="flex flex-wrap items-end justify-between gap-8">
+      <p class="font-mono text-sm text-muted max-w-xs">
+        <span class="text-accent">›</span> {t("footer.tagline")}
+      </p>
+
+      <nav aria-label="Footer" class="flex items-center gap-6 font-mono text-sm">
+        {
+          links.map(({ href, label }) => (
+            <a
+              href={href}
+              target={href.startsWith("http") ? "_blank" : undefined}
+              rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
+              class="text-muted hover:text-accent transition-colors"
+            >
+              {label}
+            </a>
+          ))
+        }
+        <a
+          href="#hero"
+          aria-label={t("footer.back-top")}
+          class="btn-motion flex items-center justify-center w-9 h-9 rounded-lg bg-card border border-border text-muted hover:text-accent hover:border-accent shrink-0"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <polyline points="18 15 12 9 6 15"/>
+          </svg>
+        </a>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Wordmark — spans the full viewport width -->
+  <p
+    data-wordmark
+    class="footer-wordmark font-bold text-text text-center leading-[0.82] tracking-[-0.06em] select-none mt-10 md:mt-14 px-2"
+    aria-hidden="true"
+  >
+    fransuelton<span class="text-accent">.</span>dev
+  </p>
+
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6">
     <p class="font-mono text-xs text-muted text-center sm:text-left">
       © {START_YEAR}–{year} <span class="text-text/80">Fransuelton Francisco</span>
       <span class="hidden sm:inline text-muted/40 mx-2">·</span>
       <br class="sm:hidden" />
       <span class="text-muted/60">{t("footer.rights")}</span>
     </p>
-
-    <a
-      href="#hero"
-      aria-label={t("footer.back-top")}
-      class="flex items-center justify-center w-9 h-9 rounded-lg bg-card border border-border text-muted hover:text-accent hover:border-accent transition-colors shrink-0"
-    >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        aria-hidden="true"
-      >
-        <polyline points="18 15 12 9 6 15"/>
-      </svg>
-    </a>
   </div>
 </footer>
+
+<style>
+  /* "fransuelton.dev" ≈ 6.6em wide in tight bold Helvetica → ~14.6vw fills the viewport */
+  .footer-wordmark {
+    font-size: 14.6vw;
+    white-space: nowrap;
+  }
+</style>
