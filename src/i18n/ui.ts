@@ -15,6 +15,9 @@ export const ui = {
     "hero.tagline": "Crio APIs, sistemas e interfaces web de alta performance.",
     "hero.cta.primary":   "Solicitar Orçamento",
     "hero.cta.secondary": "Ver Projetos",
+    "hero.status":   "Disponível para novos projetos",
+    "hero.location": "Brasil",
+    "hero.scroll":   "role",
 
     // About
     "about.title":          "Desenvolvedor Fullstack · Especialista Shopify.",
@@ -49,6 +52,8 @@ export const ui = {
     "projects.page.repos":    "repositórios públicos",
     "projects.page.empty":    "Não foi possível carregar os repositórios. Confira no GitHub.",
     "projects.page.back":     "← Página inicial",
+    "projects.page.all":    "Todos",
+    "projects.page.filter": "Filtrar por linguagem",
 
     // Contact
     "contact.title":       "Vamos Conversar?",
@@ -93,6 +98,7 @@ export const ui = {
     // Footer
     "footer.rights":  "Todos os direitos reservados.",
     "footer.back-top":"Voltar ao topo",
+    "footer.tagline": "Código, café e atenção aos detalhes.",
 
     // Theme
     "theme.label":  "Tema",
@@ -116,6 +122,7 @@ export const ui = {
     "cmd.hint.nav":    "navegar",
     "cmd.hint.select": "selecionar",
     "cmd.hint.close":  "fechar",
+    "cmd.hire":        "Contratar — abrir briefing",
 
     // SEO
     "seo.title":       "Fransuelton Francisco — Desenvolvedor Fullstack",
@@ -136,6 +143,9 @@ export const ui = {
     "hero.tagline": "I build high-performance APIs, systems, and web interfaces.",
     "hero.cta.primary":   "Request Quote",
     "hero.cta.secondary": "See Projects",
+    "hero.status":   "Available for new projects",
+    "hero.location": "Brazil",
+    "hero.scroll":   "scroll",
 
     "about.title":          "Fullstack Developer · Shopify Specialist.",
     "about.description":    "I build robust APIs, custom systems, and high-performance landing pages, focused on scalability and code quality. Currently pursuing a Software Engineering degree, I specialize in the Shopify ecosystem — developing and maintaining multiple stores with tailored technical solutions.",
@@ -167,6 +177,8 @@ export const ui = {
     "projects.page.repos":    "public repositories",
     "projects.page.empty":    "Could not load repositories. Check GitHub directly.",
     "projects.page.back":     "← Home",
+    "projects.page.all":    "All",
+    "projects.page.filter": "Filter by language",
 
     "contact.title":       "Let's Talk?",
     "contact.description": "I'm always open to new opportunities, collaborations, and interesting challenges. Send me an email",
@@ -208,6 +220,7 @@ export const ui = {
 
     "footer.rights":  "All rights reserved.",
     "footer.back-top":"Back to top",
+    "footer.tagline": "Code, coffee and attention to detail.",
 
     "theme.label":  "Theme",
     "theme.dark":   "Dark",
@@ -229,6 +242,7 @@ export const ui = {
     "cmd.hint.nav":    "navigate",
     "cmd.hint.select": "select",
     "cmd.hint.close":  "close",
+    "cmd.hire":        "Hire me — open the brief",
 
     "seo.title":       "Fransuelton Francisco — Fullstack Developer",
     "seo.description": "Fullstack Developer specializing in APIs, web systems, and automation. Available for freelance projects.",
@@ -248,6 +262,9 @@ export const ui = {
     "hero.tagline": "Creo APIs, sistemas e interfaces web de alto rendimiento.",
     "hero.cta.primary":   "Solicitar Presupuesto",
     "hero.cta.secondary": "Ver Proyectos",
+    "hero.status":   "Disponible para nuevos proyectos",
+    "hero.location": "Brasil",
+    "hero.scroll":   "desliza",
 
     "about.title":          "Desarrollador Fullstack · Especialista Shopify.",
     "about.description":    "Desarrollo APIs robustas, sistemas personalizados y landing pages de alto rendimiento, con enfoque en escalabilidad y calidad de código. Cursando Ingeniería de Software, actualmente soy especialista en el ecosistema Shopify, trabajando en el desarrollo y mantenimiento de múltiples tiendas con soluciones técnicas a medida.",
@@ -279,6 +296,8 @@ export const ui = {
     "projects.page.repos":    "repositorios públicos",
     "projects.page.empty":    "No se pudieron cargar los repositorios. Consulta GitHub directamente.",
     "projects.page.back":     "← Inicio",
+    "projects.page.all":    "Todos",
+    "projects.page.filter": "Filtrar por lenguaje",
 
     "contact.title":       "¿Hablamos?",
     "contact.description": "Siempre estoy abierto a nuevas oportunidades, colaboraciones y desafíos interesantes. Envíame un email",
@@ -320,6 +339,7 @@ export const ui = {
 
     "footer.rights":  "Todos los derechos reservados.",
     "footer.back-top":"Volver arriba",
+    "footer.tagline": "Código, café y atención al detalle.",
 
     "theme.label":  "Tema",
     "theme.dark":   "Oscuro",
@@ -341,6 +361,7 @@ export const ui = {
     "cmd.hint.nav":    "navegar",
     "cmd.hint.select": "seleccionar",
     "cmd.hint.close":  "cerrar",
+    "cmd.hire":        "Contratar — abrir el briefing",
 
     "seo.title":       "Fransuelton Francisco — Desarrollador Fullstack",
     "seo.description": "Desarrollador Fullstack especializado en APIs, sistemas web y automatizaciones. Disponible para proyectos freelance.",

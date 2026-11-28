@@ -1,0 +1,32 @@
+---
+/**
+ * Stack band between the hero and About. Purely decorative (the stack is
+ * listed as text in About), so the whole band is aria-hidden.
+ * src/lib/motion.ts → marquee() loops it and makes it react to scroll
+ * velocity; without motion it's a static row.
+ */
+const stack = [
+  "Shopify", "Liquid", "React", "Node.js", "TypeScript", "Vue.js",
+  "Laravel", "MySQL", "MongoDB", "Astro", "Tailwind", "GSAP",
+];
+---
+
+<div data-marquee class="relative overflow-hidden border-y border-border py-6 md:py-8 select-none" aria-hidden="true">
+  <div data-marquee-track class="flex w-max will-change-transform">
+    {
+      [0, 1].map(() => (
+        <ul class="flex shrink-0 items-center">
+          {stack.map((item) => (
+            <li class="flex items-center font-bold tracking-[-0.03em] text-text/85 text-3xl md:text-5xl whitespace-nowrap">
+              <span class="px-6 md:px-10">{item}</span>
+              <span class="font-mono text-accent text-xl md:text-3xl">›</span>
+            </li>
+          ))}
+        </ul>
+      ))
+    }
+  </div>
+  <!-- Soft fade at both edges -->
+  <div class="pointer-events-none absolute inset-y-0 left-0 w-16 md:w-32 bg-gradient-to-r from-bg to-transparent"></div>
+  <div class="pointer-events-none absolute inset-y-0 right-0 w-16 md:w-32 bg-gradient-to-l from-bg to-transparent"></div>
+</div>

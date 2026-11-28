@@ -26,114 +26,117 @@ const stats = [
 ];
 ---
 
-<section id="about" class="py-20 md:py-28">
+<section id="about" class="py-24 md:py-36">
   <div class="w-full max-w-5xl mx-auto px-4 sm:px-6">
-    <div class="bg-surface border border-border rounded-2xl p-8 md:p-12 reveal">
-      <div class="flex flex-col md:flex-row gap-10 items-center md:items-start">
-        <!-- Photo -->
-        <div class="shrink-0">
-          <Image
-            src={avatar}
-            alt={t("about.photo.alt")}
-            width={384}
-            height={384}
-            loading="lazy"
-            decoding="async"
-            class="rounded-2xl w-40 h-40 md:w-48 md:h-48 object-cover border-2 border-border"
-          />
+    <div class="grid md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-10 md:gap-16 items-start">
+      <!-- Photo: framed like a terminal window, wipes in on scroll -->
+      <figure class="reveal max-w-sm md:max-w-none">
+        <div class="rounded-2xl border border-border bg-card overflow-hidden shadow-[var(--card-shadow)]">
+          <div class="flex items-center gap-2 px-4 py-2.5 border-b border-border font-mono text-xs text-muted" aria-hidden="true">
+            <span class="w-2 h-2 rounded-full bg-border-strong"></span>
+            <span class="w-2 h-2 rounded-full bg-border-strong"></span>
+            <span class="w-2 h-2 rounded-full bg-border-strong"></span>
+            <span class="ml-2"><span class="text-accent">›</span> whoami</span>
+          </div>
+          <div class="aspect-square overflow-hidden" data-clip>
+            <Image
+              src={avatar}
+              alt={t("about.photo.alt")}
+              widths={[400, 640, 960]}
+              sizes="(min-width: 768px) 400px, 90vw"
+              loading="lazy"
+              decoding="async"
+              class="w-full h-full object-cover"
+            />
+          </div>
+        </div>
+      </figure>
+
+      <!-- Info -->
+      <div class="flex flex-col gap-6">
+        <p class="font-mono text-xs text-muted uppercase tracking-widest" aria-hidden="true">
+          <span class="text-accent">›</span> <span data-scramble>{t("nav.about").toLowerCase()}</span><span data-cursor-slot class="cursor-slot--label"></span>
+        </p>
+
+        <h2 data-split class="font-bold text-text text-3xl md:text-5xl leading-[1.05] tracking-[-0.035em]">
+          {t("about.title")}
+        </h2>
+
+        <p class="reveal text-muted leading-relaxed text-base sm:text-lg">
+          {t("about.description")}
+        </p>
+
+        <!-- Stack badges -->
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Tech stack" data-stagger="sm">
+          {stack.slice(0, VISIBLE).map((item) => (
+            <span class="font-mono text-xs px-2.5 py-1 rounded-lg bg-card border border-border text-muted hover:border-accent hover:text-accent transition-colors cursor-default">
+              {item}
+            </span>
+          ))}
+          {overflow > 0 && (
+            <span
+              class="font-mono text-xs px-2.5 py-1 rounded-lg bg-card border border-border text-accent cursor-default"
+              title={stack.slice(VISIBLE).join(", ")}
+            >
+              +{overflow}
+            </span>
+          )}
         </div>
 
-        <!-- Info -->
-        <div class="flex flex-col gap-6 flex-1">
-          <!-- Section label -->
-          <p class="font-mono text-xs text-muted uppercase tracking-widest" aria-hidden="true">
-            <span class="text-accent">›</span> {t("nav.about").toLowerCase()}
-          </p>
-
-          <h2 class="font-bold text-text text-2xl md:text-3xl leading-snug -mt-2">
-            {t("about.title")}
-          </h2>
-
-          <p class="text-muted leading-relaxed text-sm sm:text-base">
-            {t("about.description")}
-          </p>
-
-          <!-- Stack badges -->
-          <div class="flex flex-wrap gap-2" aria-label="Tech stack">
-            {stack.slice(0, VISIBLE).map((item) => (
-              <span class="font-mono text-xs px-2.5 py-1 rounded-lg bg-card border border-border text-muted hover:border-accent hover:text-accent transition-colors cursor-default">
-                {item}
-              </span>
-            ))}
-            {overflow > 0 && (
-              <span
-                class="font-mono text-xs px-2.5 py-1 rounded-lg bg-card border border-border text-accent cursor-default"
-                title={stack.slice(VISIBLE).join(", ")}
-              >
-                +{overflow}
-              </span>
-            )}
-          </div>
-
-          <!-- Stats grid -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-2 border-t border-border">
-            {stats.map(({ value, label }) => (
-              <div class="flex flex-col gap-0.5">
-                <span
-                  class="font-bold text-text text-2xl sm:text-3xl leading-none"
-                  data-countup={value}
-                >
-                  {value}
-                </span>
-                <span class="text-muted text-xs leading-snug">{label}</span>
-              </div>
-            ))}
-          </div>
+        <div class="reveal flex flex-wrap items-center gap-x-6 gap-y-4 pt-2">
+          <a
+            href={CV_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-magnetic
+            class="btn-motion inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-mono text-sm font-semibold bg-accent text-on-accent hover:bg-accent-dim"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
+              <polyline points="10 9 9 9 8 9"/>
+            </svg>
+            {t("about.cv")}
+          </a>
 
           <!-- GitHub live stats (populated by JS) -->
           <div
             id="gh-stats"
             aria-live="polite"
-            class="flex items-center gap-2 font-mono text-xs text-muted/60 min-h-[1rem]"
+            class="flex items-center gap-2 font-mono text-xs text-muted min-h-[1rem]"
             data-repos-label={t("about.gh.repos")}
             data-followers-label={t("about.gh.followers")}
           ></div>
-
-          <!-- CV button -->
-          <div>
-            <a
-              href={CV_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-mono text-sm font-semibold bg-accent text-on-accent hover:bg-accent-dim transition-all duration-200 hover:-translate-y-0.5"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="15"
-                height="15"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                aria-hidden="true"
-              >
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                <polyline points="14 2 14 8 20 8"/>
-                <line x1="16" y1="13" x2="8" y2="13"/>
-                <line x1="16" y1="17" x2="8" y2="17"/>
-                <polyline points="10 9 9 9 8 9"/>
-              </svg>
-              {t("about.cv")}
-            </a>
-          </div>
         </div>
       </div>
     </div>
+
+    <!-- Stats strip: big numbers, rolled in like an odometer (motion.ts → odometers) -->
+    <dl class="mt-20 md:mt-28 grid grid-cols-2 md:grid-cols-4 border-t border-border" data-stagger>
+      {stats.map(({ value, label }, i) => (
+        <div
+          class:list={[
+            "flex flex-col gap-3 pt-6 pb-2 md:pt-8 md:pr-6",
+            i % 2 === 1 && "pl-5 md:pl-6 border-l border-border",
+            i === 2 && "md:pl-6 md:border-l md:border-border",
+          ]}
+        >
+          <dt class="order-2 font-mono text-xs text-muted leading-snug">{label}</dt>
+          <dd class="order-1 font-bold text-text text-5xl sm:text-6xl lg:text-7xl leading-none tracking-[-0.04em] tabular-nums" data-odometer={value}>
+            {value}
+          </dd>
+        </div>
+      ))}
+    </dl>
   </div>
 </section>
 
 <script>
-  (async () => {
+  // Fetch only when About is about to scroll into view: keeps the GitHub API
+  // call off the critical loading path (it's well below the fold).
+  const loadGhStats = async () => {
     const CACHE_KEY = "gh_stats_fransuelton_v1";
     const TTL = 12 * 60 * 60 * 1000;
 
@@ -179,5 +182,20 @@ const stats = [
     el.appendChild(reposEl);
     el.appendChild(sep);
     el.appendChild(followEl);
-  })();
+  };
+
+  const ghTarget = document.getElementById("gh-stats");
+  if (ghTarget && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        io.disconnect();
+        loadGhStats();
+      },
+      { rootMargin: "600px 0px" },
+    );
+    io.observe(ghTarget);
+  } else {
+    loadGhStats();
+  }
 </script>

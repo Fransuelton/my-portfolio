@@ -257,7 +257,7 @@ export default function BriefingModal() {
           {/* Submit */}
           <button
             type="submit"
-            className="flex items-center justify-center gap-2.5 w-full px-6 py-3 rounded-xl font-mono text-sm font-semibold bg-accent text-on-accent hover:bg-accent-dim transition-all duration-200 mt-1"
+            className="flex items-center justify-center gap-2.5 w-full px-6 py-3 rounded-xl font-mono text-sm font-semibold bg-accent text-on-accent hover:bg-accent-dim btn-motion mt-1"
           >
             {/* WhatsApp brand icon */}
             <svg

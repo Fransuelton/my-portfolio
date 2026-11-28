@@ -1,0 +1,265 @@
+---
+/**
+ * Body of the /projetos · /en/projects · /es/proyectos pages: every public
+ * GitHub repo (minus forks and the ones featured on home), as numbered rows
+ * with a language filter. Shared by the three localized page files.
+ */
+import { useTranslations, getLocalePath } from "../../i18n/utils";
+import type { Lang } from "../../i18n/utils";
+import type { GithubRepo } from "../../lib/github";
+
+export interface Props {
+  lang: Lang;
+  repos: GithubRepo[];
+}
+
+const { lang, repos } = Astro.props;
+const t = useTranslations(lang);
+
+const LANG_COLORS: Record<string, string> = {
+  JavaScript: "#f1e05a",
+  TypeScript: "#3178c6",
+  HTML:       "#e34c26",
+  CSS:        "#563d7c",
+  Python:     "#3572A5",
+  Shell:      "#89e051",
+  Vue:        "#41b883",
+  PHP:        "#4F5D95",
+  "C#":       "#178600",
+  Go:         "#00add8",
+  Rust:       "#dea584",
+  Astro:      "#ff5a03",
+  Liquid:     "#67b8de",
+};
+
+const locale = lang === "pt" ? "pt-BR" : lang === "es" ? "es-ES" : "en-US";
+const fmtDate = new Intl.DateTimeFormat(locale, { year: "numeric", month: "short" });
+
+// Filter chips: the most common languages, by repo count.
+const counts = new Map<string, number>();
+for (const r of repos) if (r.language) counts.set(r.language, (counts.get(r.language) ?? 0) + 1);
+const filters = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
+
+const label = t("nav.projects");
+const num = (i: number) => String(i + 1).padStart(2, "0");
+---
+
+<main id="main-content" tabindex="-1" class="min-h-screen pt-16 md:pt-24 pb-24 md:pb-32">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6">
+    <!-- Heading -->
+    <header class="mb-12 md:mb-16">
+      <p class="font-mono text-sm text-muted mb-6" aria-hidden="true">
+        <span class="text-accent">›</span> <span data-scramble>ls ~/{label.toLowerCase()}</span>
+      </p>
+      <h1 data-split class="index-title font-bold text-text leading-[0.9] tracking-[-0.055em] mb-6">
+        {label}
+      </h1>
+      <div class="reveal flex flex-wrap items-baseline justify-between gap-4">
+        <p class="text-muted text-base md:text-lg max-w-xl">{t("projects.page.subtitle")}</p>
+        {repos.length > 0 && (
+          <p class="font-mono text-sm text-accent" data-repo-count aria-live="polite">
+            <span data-count>{repos.length}</span> {t("projects.page.repos")}
+          </p>
+        )}
+      </div>
+    </header>
+
+    {repos.length > 0 ? (
+      <>
+        <!-- Language filter -->
+        {filters.length > 1 && (
+          <div class="reveal flex flex-wrap gap-2 mb-8" role="group" aria-label={t("projects.page.filter")}>
+            <button type="button" class="filter-chip btn-motion" data-filter="all" aria-pressed="true">
+              {t("projects.page.all")} <span class="filter-count">{repos.length}</span>
+            </button>
+            {filters.map(([language, n]) => (
+              <button type="button" class="filter-chip btn-motion" data-filter={language} aria-pressed="false">
+                <span class="w-2 h-2 rounded-full" style={`background:${LANG_COLORS[language] ?? "var(--muted)"}`} aria-hidden="true" />
+                {language} <span class="filter-count">{n}</span>
+              </button>
+            ))}
+          </div>
+        )}
+
+        <!-- Repos as numbered rows (same language as the home services list) -->
+        <ol class="border-t border-border" data-stagger data-repo-list>
+          {repos.map((repo, i) => (
+            <li class="repo-row group relative border-b border-border" data-lang={repo.language ?? ""}>
+              <span class="row-fill" aria-hidden="true" />
+              <div class="relative grid grid-cols-[2.5rem_minmax(0,1fr)_auto] md:grid-cols-[3.5rem_minmax(0,1fr)_minmax(0,1.3fr)_auto] gap-x-4 md:gap-x-8 gap-y-2 items-center py-6 md:py-7 md:px-3">
+                <span class="font-mono text-xs text-accent" aria-hidden="true">{num(i)}</span>
+
+                <h2 class="repo-title font-bold text-text text-lg md:text-2xl tracking-[-0.025em] leading-tight break-words">
+                  <a
+                    href={repo.html_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="before:absolute before:inset-0 before:content-[''] focus-visible:outline-none"
+                  >
+                    {repo.name}
+                    <span class="sr-only"> — {t("projects.repo")}</span>
+                  </a>
+                </h2>
+
+                <div class="col-span-full md:col-span-1 order-last md:order-none pl-[calc(2.5rem+1rem)] md:pl-0 flex flex-col gap-2">
+                  {repo.description && (
+                    <p class="text-muted text-sm leading-relaxed line-clamp-2">{repo.description}</p>
+                  )}
+                  <p class="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-muted">
+                    {repo.language && (
+                      <span class="flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full" style={`background:${LANG_COLORS[repo.language] ?? "var(--muted)"}`} aria-hidden="true" />
+                        {repo.language}
+                      </span>
+                    )}
+                    {repo.stargazers_count > 0 && <span>★ {repo.stargazers_count}</span>}
+                    <time datetime={repo.pushed_at}>{fmtDate.format(new Date(repo.pushed_at))}</time>
+                    {repo.homepage && (
+                      <a
+                        href={repo.homepage}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="relative z-10 text-accent hover:underline underline-offset-4"
+                      >
+                        {t("projects.demo")} ↗
+                      </a>
+                    )}
+                  </p>
+                </div>
+
+                <span class="row-arrow" aria-hidden="true">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                </span>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </>
+    ) : (
+      <div class="flex flex-col items-start gap-4 py-16">
+        <p class="text-muted text-lg">{t("projects.page.empty")}</p>
+        <a
+          href="https://github.com/Fransuelton"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="font-mono text-sm text-accent hover:text-accent-dim transition-colors"
+        >
+          github.com/Fransuelton →
+        </a>
+      </div>
+    )}
+
+    <!-- Back link -->
+    <div class="mt-16">
+      <a
+        href={getLocalePath(lang)}
+        class="btn-motion inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-mono text-sm border border-border-strong text-text hover:border-accent hover:text-accent"
+      >
+        {t("projects.page.back")}
+      </a>
+    </div>
+  </div>
+</main>
+
+<style>
+  .index-title {
+    font-size: clamp(3.5rem, 13vw, 9rem);
+  }
+
+  .filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.8rem;
+    border-radius: 9999px;
+    border: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .filter-chip:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+  .filter-chip[aria-pressed="true"] {
+    color: var(--on-accent);
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  /* Inherits the chip colour (no opacity — keeps AA contrast) */
+  .filter-count {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Row hover — same treatment as the home services list */
+  .row-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--card);
+    clip-path: inset(100% 0 0 0);
+    transition: clip-path 450ms var(--ease-out);
+  }
+  .repo-title {
+    transition: translate 450ms var(--ease-out);
+  }
+  .row-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 9999px;
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    rotate: -45deg;
+    transition: rotate 450ms var(--ease-out), background-color 200ms ease,
+      border-color 200ms ease, color 200ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .repo-row:hover .row-fill { clip-path: inset(0 0 0 0); }
+    .repo-row:hover .repo-title { translate: 0.4rem 0; }
+    .repo-row:hover .row-arrow {
+      rotate: 0deg;
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--on-accent);
+    }
+  }
+  .repo-row:has(h2 a:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+</style>
+
+<script>
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+  const chips = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-filter]"));
+  const rows = Array.from(document.querySelectorAll<HTMLElement>("[data-repo-list] > li"));
+  const count = document.querySelector<HTMLElement>("[data-count]");
+
+  chips.forEach((chip) =>
+    chip.addEventListener("click", () => {
+      const lang = chip.dataset.filter ?? "all";
+      chips.forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
+
+      let shown = 0;
+      for (const row of rows) {
+        const match = lang === "all" || row.dataset.lang === lang;
+        row.hidden = !match;
+        if (match) shown++;
+        // Once the visitor is filtering, don't make rows wait for their
+        // scroll reveal — drop any pending hidden state immediately.
+        row.style.removeProperty("visibility");
+        row.style.removeProperty("opacity");
+        row.style.removeProperty("transform");
+      }
+      if (count) count.textContent = String(shown);
+
+      // Page height changed — recompute every trigger below (footer reveal…).
+      ScrollTrigger.refresh();
+    }),
+  );
+</script>

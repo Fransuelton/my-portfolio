@@ -30,82 +30,106 @@ const socialLinks = [
 ];
 ---
 
-<section id="contact" class="py-20 md:py-28">
+<section id="contact" class="pt-24 md:pt-36 pb-24 md:pb-32">
   <div class="w-full max-w-5xl mx-auto px-4 sm:px-6">
-    <div class="bg-surface border border-border rounded-2xl p-8 md:p-12 reveal">
-      <div class="grid md:grid-cols-2 gap-12">
-        <!-- Info side -->
-        <div class="flex flex-col gap-6">
-          <div>
-            <p class="font-mono text-xs text-muted uppercase tracking-widest mb-3" aria-hidden="true">
-              <span class="text-accent">›</span> {t("nav.contact").toLowerCase()}
-            </p>
-            <h2 class="font-bold text-text text-3xl md:text-4xl mb-4">
-              {t("contact.title")}
-            </h2>
-            <p class="text-muted leading-relaxed text-sm sm:text-base">
-              {t("contact.description")}{" "}
-              <!-- Email with copy-to-clipboard (pure JS, no React needed) -->
-              <button
-                id="copy-email-btn"
-                class="font-mono text-accent hover:text-accent-dim transition-colors cursor-pointer inline-flex items-center gap-1.5 align-middle"
-                aria-label={t("contact.email.copy")}
-                data-email={CONTACT_EMAIL}
-                data-copy-label={t("contact.email.copy")}
-                data-copied-label={t("contact.email.copied")}
-              >
-                <span id="email-display">{CONTACT_EMAIL}</span>
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="13"
-                  height="13"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  aria-hidden="true"
-                >
-                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
-                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
-                </svg>
-              </button>
-            </p>
-          </div>
+    <p class="font-mono text-xs text-muted uppercase tracking-widest mb-6" aria-hidden="true">
+      <span class="text-accent">›</span> <span data-scramble>{t("nav.contact").toLowerCase()}</span><span data-cursor-slot class="cursor-slot--label"></span>
+    </p>
 
-          <!-- Social links -->
-          <nav aria-label="Redes sociais">
-            <ul class="flex gap-3">
-              {
-                socialLinks.map(({ href, label, icon }) => (
-                  <li>
-                    <a
-                      href={href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={label}
-                      class="flex items-center justify-center w-10 h-10 rounded-xl bg-card border border-border text-muted hover:text-accent hover:border-accent transition-colors"
-                      set:html={icon}
-                    />
-                  </li>
-                ))
-              }
-            </ul>
-          </nav>
-        </div>
+    <!-- The closing statement: as big as the hero name -->
+    <h2 data-split class="contact-title font-bold text-text leading-[0.9] tracking-[-0.055em]">
+      {t("contact.title")}
+    </h2>
 
-        <!-- Contact form island -->
-        <div id="contact-form-area">
-          <!--
-            client:idle rather than client:visible: the form is below the fold,
-            but hydrating only on scroll risks a visitor typing into an
-            unhydrated input and losing it. Idle is early enough to be safe.
-          -->
-          <ContactForm client:idle lang={lang} />
-        </div>
+    <div class="mt-14 md:mt-20 grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] gap-12 md:gap-16 items-start">
+      <!-- Info side -->
+      <div class="reveal flex flex-col gap-8">
+        <p class="text-muted leading-relaxed text-base sm:text-lg max-w-md">
+          {t("contact.description")}:
+        </p>
+
+        <!-- Email with copy-to-clipboard (pure JS, no React needed) -->
+        <button
+          id="copy-email-btn"
+          class="email-link group self-start text-left font-bold text-text text-2xl sm:text-3xl tracking-[-0.03em] cursor-pointer inline-flex items-center gap-3"
+          aria-label={t("contact.email.copy")}
+          data-email={CONTACT_EMAIL}
+          data-copy-label={t("contact.email.copy")}
+          data-copied-label={t("contact.email.copied")}
+        >
+          <span id="email-display" class="email-underline">{CONTACT_EMAIL}</span>
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+            class="text-muted group-hover:text-accent transition-colors shrink-0"
+          >
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+          </svg>
+        </button>
+
+        <!-- Social links -->
+        <nav aria-label="Redes sociais">
+          <ul class="flex gap-3" data-stagger="sm">
+            {
+              socialLinks.map(({ href, label, icon }) => (
+                <li>
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    class="btn-motion flex items-center justify-center w-11 h-11 rounded-xl bg-card border border-border text-muted hover:text-accent hover:border-accent"
+                    set:html={icon}
+                  />
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </div>
+
+      <!-- Contact form island -->
+      <div id="contact-form-area" class="reveal rounded-2xl border border-border bg-surface p-6 md:p-8 shadow-[var(--card-shadow)]">
+        <!--
+          client:idle rather than client:visible: the form is below the fold,
+          but hydrating only on scroll risks a visitor typing into an
+          unhydrated input and losing it. Idle is early enough to be safe.
+        -->
+        <ContactForm client:idle lang={lang} />
       </div>
     </div>
   </div>
 </section>
+
+<style>
+  .contact-title {
+    font-size: clamp(3rem, 11vw, 8.5rem);
+  }
+
+  /* Email: underline draws in from the left on hover */
+  .email-underline {
+    background-image: linear-gradient(var(--accent), var(--accent));
+    background-size: 0% 2px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    padding-bottom: 4px;
+    transition: background-size 400ms var(--ease-out), color 200ms ease;
+    word-break: break-all;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .email-link:hover .email-underline {
+      background-size: 100% 2px;
+      color: var(--accent);
+    }
+  }
+</style>
 
 <script>
   const btn = document.getElementById("copy-email-btn") as HTMLButtonElement | null;
